@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2e7d32">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Hifz Helper</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f7f2;
+  --surface:rgba(255,255,255,.86);
+  --surface-solid:#fff;
+  --fg:#172019;
+  --muted:#738078;
+  --card:#edf3ed;
+  --acc:#2f7251;
+  --acc-strong:#1e5b3d;
+  --acc-soft:#dce9df;
+  --hl:#f4dda0;
+  --hw:#a9cfb7;
+  --line:rgba(34,75,51,.11);
+  --shadow:0 16px 44px rgba(31,67,45,.10);
+  --shadow-soft:0 8px 24px rgba(31,67,45,.07);
+}
+[data-theme=dark]{
+  --bg:#101512;
+  --surface:rgba(23,30,25,.88);
+  --surface-solid:#171e19;
+  --fg:#edf3ef;
+  --muted:#9daaa1;
+  --card:#1d261f;
+  --acc:#82b697;
+  --acc-strong:#a7ccb4;
+  --acc-soft:#26392d;
+  --hl:#75643a;
+  --hw:#31533e;
+  --line:rgba(196,220,203,.10);
+  --shadow:0 16px 44px rgba(0,0,0,.22);
+  --shadow-soft:0 8px 24px rgba(0,0,0,.16);
+}
+*{box-sizing:border-box}
+html{min-height:100%;background:var(--bg)}
+body{
+  margin:0;
+  min-height:100vh;
+  background:
+    radial-gradient(circle at 15% -10%, rgba(123,174,139,.16), transparent 28rem),
+    radial-gradient(circle at 100% 20%, rgba(216,190,116,.10), transparent 24rem),
+    var(--bg);
+  color:var(--fg);
+  font-family:"Manrope",system-ui,-apple-system,sans-serif;
+  transition:background .25s ease,color .25s ease;
+}
+button,select,input{font-family:inherit}
+#app{max-width:760px;margin:0 auto;padding:18px 14px 112px}
+.app-header{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 14px}
+.brand{display:flex;align-items:center;gap:11px}
+.brand-mark{
+  display:grid;place-items:center;width:42px;height:42px;border-radius:14px;
+  background:linear-gradient(145deg,var(--acc),var(--acc-strong));
+  color:#fff;box-shadow:0 8px 20px rgba(47,114,81,.22);
+  font-family:"Noto Naskh Arabic",serif;font-size:21px;
+}
+.brand-copy{line-height:1}
+.brand-copy strong{display:block;font-size:16px;letter-spacing:-.2px}
+.brand-copy span{display:block;margin-top:5px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.row{display:flex;gap:9px;align-items:center;margin-bottom:9px}
+select,input[type=number],button{
+  font-size:15px;padding:11px 12px;border-radius:13px;
+  border:1px solid var(--line);background:var(--surface-solid);color:var(--fg);
+  box-shadow:none;transition:.18s ease;
+}
+select{flex:1;min-width:0;outline:none}
+select:focus,input:focus{outline:3px solid var(--acc-soft);border-color:var(--acc)}
+input[type=number]{width:72px;text-align:center;font-weight:800}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:active{transform:scale(.97)}
+.top-controls,.reading-shell{border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow-soft);backdrop-filter:blur(16px)}
+.top-controls{border-radius:20px;padding:9px;margin-bottom:10px}
+.top-controls .row:last-child{margin-bottom:0}
+#surah{height:46px;font-weight:700}
+#themeBtn{width:46px;height:46px;padding:0;display:grid;place-items:center;font-size:18px;background:var(--card)}
+.nav button{flex:1;height:44px;font-weight:800;color:var(--muted);background:var(--card)}
+.nav button:first-child{text-align:left}.nav button:last-child{text-align:right}
+.reading-shell{
+  position:relative;min-height:250px;border-radius:24px;padding:18px 16px 12px;margin-top:10px;
+  overflow:hidden;
+}
+.reading-shell:before{
+  content:"";position:absolute;top:0;left:12%;right:12%;height:1px;
+  background:linear-gradient(90deg,transparent,var(--acc-soft),transparent);
+}
+#text{
+  direction:rtl;text-align:justify;font-size:30px;line-height:2.55;padding:4px 2px;
+  font-family:"Noto Naskh Arabic","Amiri","Traditional Arabic",serif;
+  text-rendering:optimizeLegibility;
+}
+.w{
+  cursor:pointer;padding:3px 2px;margin:0 1px;border-radius:7px;
+  transition:background .15s ease,color .15s ease,transform .15s ease;
+}
+.w:hover{background:var(--acc-soft)}
+.w.hl{background:var(--hl);color:var(--fg);box-shadow:inset 0 -2px 0 rgba(150,112,30,.18)}
+.w.hw{background:var(--hw);color:var(--fg)}
+.end{color:var(--acc)}
+.sname{
+  display:block;width:fit-content;max-width:85%;margin:2px auto 20px;padding:7px 18px 5px;
+  border:1px solid var(--line);border-radius:999px;
+  background:var(--card);color:var(--acc);font-size:19px;line-height:1.5;
+}
+#bottom{
+  position:fixed;z-index:20;left:0;right:0;bottom:0;padding:9px 12px calc(9px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(244,247,242,0),var(--bg) 32%);
+}
+[data-theme=dark] #bottom{background:linear-gradient(180deg,rgba(16,21,18,0),var(--bg) 32%)}
+#bottom .in{
+  max-width:736px;margin:0 auto;display:flex;gap:7px;padding:7px;
+  border:1px solid var(--line);border-radius:18px;background:var(--surface);
+  box-shadow:var(--shadow);backdrop-filter:blur(18px);
+}
+#bottom button{flex:1;height:48px;border:0;color:var(--muted);background:transparent;font-weight:800}
+#bottom button.on{background:var(--acc);color:#fff;box-shadow:0 7px 16px rgba(47,114,81,.18)}
+#stop{max-width:88px}
+details{
+  background:var(--surface);border:1px solid var(--line);border-radius:18px;
+  padding:0 13px;margin:10px 0 0;box-shadow:var(--shadow-soft);
+  backdrop-filter:blur(16px);
+}
+summary{
+  cursor:pointer;list-style:none;font-size:14px;font-weight:800;
+  min-height:48px;display:flex;align-items:center;justify-content:space-between;
+}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";display:grid;place-items:center;width:26px;height:26px;border-radius:9px;background:var(--card);color:var(--acc)}
+details[open] summary:after{content:"−"}
+details label{display:block;margin:13px 0 7px;color:var(--muted);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+details select,details input[type=range]{width:100%}
+details label input[type=checkbox]{accent-color:var(--acc)}
+details label:has(input[type=checkbox]){display:flex;align-items:center;gap:9px;text-transform:none;letter-spacing:0;font-size:13px;color:var(--fg)}
+details .row button{flex:1;font-size:13px;font-weight:800;background:var(--card);color:var(--acc)}
+details .row{margin:9px 0}
+#dlstatus,#msg{font-size:13px;line-height:1.5;opacity:.85;margin-top:7px}
+#dlstatus{padding:0 2px 12px;color:var(--muted)}
+#msg{text-align:center;padding:28px 10px;color:var(--muted)}
+input[type=range]{height:24px;accent-color:var(--acc);width:100%}
+@media (min-width:700px){
+  #app{padding-top:24px}
+  .reading-shell{padding:24px 26px 18px}
+  #text{font-size:34px}
+  .top-controls{display:grid;grid-template-columns:1.35fr .65fr;gap:9px}
+  .top-controls .row{margin:0}
+  .nav input{width:78px}
+}
+@media (max-width:430px){
+  #app{padding-left:10px;padding-right:10px}
+  #text{font-size:27px;line-height:2.45}
+  .reading-shell{border-radius:20px;padding:12px 10px 8px}
+  .brand-copy span{display:none}
+  #bottom button{font-size:12px}
+  .nav button{padding-inline:8px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">ق</div>
+      <div class="brand-copy">
+        <strong>Hifz Helper</strong>
+        <span>Daily Quran</span>
+      </div>
+    </div>
+  </header>
+  <div class="top-controls">
+    <div class="row">
+      <select id="surah" aria-label="Surah"></select>
+      <button id="themeBtn" aria-label="Dark mode">🌙</button>
+    </div>
+    <div class="row nav">
+      <button id="prev" aria-label="Previous page">← Prev</button>
+      <input type="number" id="page" min="1" max="604" value="1" aria-label="Page">
+      <button id="next" aria-label="Next page">Next →</button>
+    </div>
+  </div>
+  <details>
+    <summary>Settings &amp; offline</summary>
+    <label for="reciter">Reciter</label>
+    <select id="reciter"></select>
+    <label for="repeat">Repeat each ayah: <b id="repVal">1</b></label>
+    <input type="range" id="repeat" min="1" max="10" value="1">
+    <label for="speed">Speed</label>
+    <select id="speed">
+      <option>0.6</option><option>0.75</option><option>0.9</option>
+      <option selected>1</option><option>1.25</option>
+    </select>
+    <label><input type="checkbox" id="auto"> Keep going to the next ayah</label>
+    <label><input type="checkbox" id="withWords" checked> Include word audio when downloading</label>
+    <div class="row">
+      <button id="dlSurah">Download surah</button>
+      <button id="dlPage">Download page</button>
+    </div>
+    <div class="row">
+      <button id="dlText">Download all text</button>
+      <button id="rmAudio">Remove audio</button>
+    </div>
+    <div id="dlstatus"></div>
+  </details>
+  <div id="msg" hidden></div>
+  <main class="reading-shell" aria-label="Quran reading area">
+    <div id="text"></div>
+  </main>
+  <p style="text-align:center;font-size:11px;color:var(--muted);margin:12px 0 0">Text &amp; word audio: Quran.com · Ayah audio: EveryAyah.com</p>
+</div>
+<div id="bottom"><div class="in">
+  <button id="bA" class="on">Tap = Ayah</button>
+  <button id="bW">Tap = Word</button>
+  <button id="stop">Stop</button>
+</div></div>
+<script src="app.js"></script>
+</body>
+</html>
